@@ -1,5 +1,11 @@
 {
   "name": "prosty-zus-api",
   "private": true,
-  "engines": { "node": ">=20" }
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }
