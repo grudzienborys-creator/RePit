@@ -1,0 +1,5 @@
+{
+  "name": "prosty-zus-api",
+  "private": true,
+  "engines": { "node": ">=20" }
+}
