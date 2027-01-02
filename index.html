@@ -930,7 +930,73 @@ settingsForm.addEventListener("submit",event => {
   document.getElementById("settingsStatus").textContent =
     "Ustawienia zapisane lokalnie.";
 });
+// RePit: automatyczne przeliczanie faktur brutto/netto
 
+const invoiceForm = document.getElementById("invoiceForm");
+
+const grossInput = invoiceForm.elements.amount;
+const netInput = invoiceForm.elements.net;
+
+// Dodaj wybór stawki VAT do formularza faktury
+const vatLabel = document.createElement("label");
+vatLabel.textContent = "Stawka VAT na fakturze";
+
+const vatSelect = document.createElement("select");
+vatSelect.id = "invoiceVatRate";
+
+[
+  ["23", "23%"],
+  ["8", "8%"],
+  ["5", "5%"],
+  ["0", "0%"],
+  ["zw", "Zwolnienie z VAT"]
+].forEach(([value, text]) => {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = text;
+  vatSelect.append(option);
+});
+
+vatLabel.append(vatSelect);
+netInput.closest("label").before(vatLabel);
+
+// Informacja o kwocie VAT
+const vatResult = document.createElement("p");
+vatResult.className = "info";
+
+netInput.closest("label").after(vatResult);
+
+function calculateInvoice() {
+  const gross = Number(grossInput.value);
+
+  if (!grossInput.value || !Number.isFinite(gross) || gross < 0) {
+    netInput.value = "";
+    vatResult.textContent = "";
+    return;
+  }
+
+  const rate = vatSelect.value;
+
+  const vatPercent = rate === "zw" ? 0 : Number(rate);
+
+  const net = Math.round(
+    (gross / (1 + vatPercent / 100)) * 100
+  ) / 100;
+
+  const vat = Math.round((gross - net) * 100) / 100;
+
+  netInput.value = net.toFixed(2);
+
+  vatResult.textContent =
+    "VAT z faktury: " + vat.toFixed(2) + " zł";
+}
+
+// Przeliczaj automatycznie podczas wpisywania
+grossInput.addEventListener("input", calculateInvoice);
+
+vatSelect.addEventListener("change", calculateInvoice);
+
+// Nie blokuj ręcznej korekty kwoty netto
 render();
 </script>
 
